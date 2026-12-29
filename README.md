@@ -1,70 +1,95 @@
-# EMATM0054_53_23-24
+# Robotic Systems: Line Following on the Pololu 3Pi+
 
-Submission Assessment1:
-[![Watch the video](https://img.youtube.com/vi/1eRc8NBy3SM/maxresdefault.jpg)](https://youtu.be/1eRc8NBy3SM)
+MSc Robotics, University of Bristol (2023-2024), unit EMATM0054
 
+Coursework on the Pololu 3Pi+ robot: a line-following challenge with a return to the start, and a group study of how well the robot can estimate its own position and heading.
 
+## Demo
 
-### Demonstrated Tasks:
+[![Assessment 1 demo video](https://img.youtube.com/vi/1eRc8NBy3SM/hqdefault.jpg)](https://youtu.be/1eRc8NBy3SM)
 
-## Assessment 1 Materials
-<br>
-<a href="https://github.com/paulodowd/EMATM0054_53_23-24/tree/main/Maps">Please find printable A3 sheets for the line following challenge here</a>.
-<br>
-<p align="center">
-  <img src="https://github.com/paulodowd/EMATM0054_53_23-24/blob/main/Images/cw_map_image.png?raw=true">
-</p>
-<br>
+[Watch the Assessment 1 run on YouTube](https://youtu.be/1eRc8NBy3SM)
 
+## Contents
 
-## Assessment 1 System Block Diagram
+| Folder or file | What it is |
+|---|---|
+| [Assessment 1 code](Assessment/Assessment%201/Assessment_1) | Arduino sketch and headers for the line-following challenge |
+| [Assessment 1 specification](Assessment/assesment1_%20specifiation.pdf) | The task brief from the module |
+| [Assessment 2 report](Assessment/Assessment%202/Robotic_System_Report%20.pdf) | Group report on pose estimation |
+| [Assessment 2 code](Assessment/Assessment%202/Data_encoders_testing.zip) | Sketch used to record the experiment data |
+| [Learning material](Learning%20Material) | Module labsheets, maps and test sheets |
 
-<p align="center">
-<a href="https://github.com/paulodowd/EMATM0054_53_23-24/blob/main/Images/SystemBlockDiagram.png?raw=true"><img src=https://github.com/paulodowd/EMATM0054_53_23-24/blob/main/Images/SystemBlockDiagram.png?raw=true></a>
-</p>
+## Assessment 1: line following
 
-## Core Labsheets (Assessment 1)
+The robot leaves the start box, joins the line, follows it through corners and intersections, and drives back to the start using odometry.
 
-It is recommended you read through all Labsheets before you start, and then decide on which areas you need to focus on.  If you have prior experience programming, there may be areas you can skip.  
+The sketch is a finite state machine:
 
-Code template available on this <a href="https://github.com/paulodowd/EMATM0054_53_23-24/tree/main/3PI_CodeStub">github</a>, called `Labsheet_X`, and create copies replacing the X with the number of the labsheet you are currently working on.  This is the simplest way to keep versions of your code.  
+```mermaid
+stateDiagram-v2
+    [*] --> DriveForwards
+    DriveForwards --> AngleTurn: line found
+    AngleTurn --> FollowLine: turn done
+    FollowLine --> AngleTurn: corner
+    FollowLine --> TurnAround: dead end
+    TurnAround --> FollowLine: line found again
+    FollowLine --> IntersectionTurn: intersection
+    IntersectionTurn --> FollowLine: turn done
+    FollowLine --> ReturnHome: end of line reached
+    ReturnHome --> [*]
+```
 
-Start Here: <a href="https://github.com/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Core/L0_Troubleshooting.md"> FAQ / Trouble Shooting</a><br>
+| File | Role |
+|---|---|
+| `linesensor.h` | Reads the five line sensors and steers by a weighted measurement |
+| `kinematics.h` | Tracks position and heading from the wheel encoders |
+| `encoders.h` | Counts encoder ticks with interrupts |
+| `pid.h` | PID controller |
+| `motors.h` | Motor driver |
 
-|  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;            | Labsheet Title | Description |
-|---------------|----------------|----------------|
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Core/L0_Troubleshooting.ipynb) | FAQ / TroubleShooting | Review common problems and solutions |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Core/L1_MeetThe3PI.ipynb) | **Labsheet 1**: Getting Started, Uploading, Debugging |  Very basic exercises to familiarise with coding and the 3Pi+ robot. |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Core/L2_Motors.ipynb) | **Labsheet 2**: Motors |  Exercises to get your robot moving, steps to be confident that your code will behave predictably, and writing a Class. |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Core/L3_LineSensors.ipynb) | **Labsheet 3**: Line Sensors |  Incremental exercises to get the line sensors working.  The first difficult programming exercise in terms of logic and iteration.  The original version of this labsheet is available <a href="https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Core/L3_LineSensors_Original.ipynb"> here</a>  |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Core/L4_LineFollowing.ipynb) | **Labsheet 4**: Line Following |  Exercises to read the line sensors (input) and to produce useful motion (output).  The first case of autonomous behaviour.  Debugging robot behaviours may be a challenge (e.g., "this isn't doing what I expected" might not be just a software problem).  |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Core/L5_FiniteStateMachine.ipynb) | **Labsheet 5**: Finite State Machine |  Exercises to help you to begin to organise your code and to switch between different robot behaviours.  |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Core/L6_Odometry.ipynb) | **Labsheet 6**: Odometry |  Exercises to use the rotary encoders, and to transform this information into an estimation of the robot location.  |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Core/L7_PID.ipynb) | **Labsheet 7**: PID |  Exercises to tune a PID speed controller for the left and right motors.  This will help to improve the quality of motion of your robot. |
+To run it, open `Assessment_1.ino` in the Arduino IDE, select the board for the 3Pi+ and upload. The sensor thresholds and end coordinates are tuned to the course used in the assessment.
 
-## Supplementary Labsheets (Assessment 2)
+## Assessment 2: pose estimation
 
-|  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Labsheet Title | Description |
-|---------------|----------------|----------------|
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Supp/SL0_MeasuringBatteryVoltage.ipynb) | SL0: Battery Voltage | How to read the battery voltage of your 3Pi+. |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Supp/SL1_InterruptsAndTimers.ipynb) | SL1: Interrupts and Timers | How to configure a precise timer to run code automatically. |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Supp/SL2_BumpSensors.ipynb) | SL2: Bump Sensors | How to read the bump sensors. <br> |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Supp/SL3_InertialSensors.ipynb) | SL3: Inertial Sensors |  How to read the Gyro, Accelerometer and Magnetometer sensors. <br> |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Supp/SL4_NonVolatileMemory.ipynb) | SL4: Non-Volatile Memory |  How to read and write data into memory which persists when the robot is powered off. <br>|
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Supp/SL5_RetrieveSerialData.ipynb) | SL5: Retrieving Data | How to plug in a USB cable and retrieve data without resetting your robot. <br> |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/PlottingGuidance/blob/main/PlottingResults_HelpSheet.ipynb) | SL6: Graphing Results | Example Python/Colab code to plot various graphs for Assessment 2. <br> |
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Supp/SL7_Serial_Input.ipynb) | SL7: Serial Input |  How to use the Serial interface to provide input to your robot. <br>|
+The group compared position and heading estimates from the wheel encoders and the IMU, with and without an extended Kalman filter applied afterwards in MATLAB. The robot followed a straight line, a square and a semicircle.
 
-## Assessment 2 Idea Sheets
-|  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Title | Description |
-|---------------|----------------|----------------|
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/ProjectIdeas/Project_Idea_1_Box_Pushing.ipynb) | Project Idea 1 | <a href="https://github.com/paulodowd/EMATM0054_53_23-24/blob/main/ProjectIdeas/Project_Idea_1_Box_Pushing.ipynb">Box Pushing</a>  <br>|
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/ProjectIdeas/Project_Idea_2_Leader_Follower.ipynb) | Project Idea 2 | <a href="https://github.com/paulodowd/EMATM0054_53_23-24/blob/main/ProjectIdeas/Project_Idea_2_Leader_Follower.ipynb">Leader Follower</a>  <br>|
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/ProjectIdeas/Project_Idea_3_Line_Design.ipynb) | Project Idea 3 | <a href="https://github.com/paulodowd/EMATM0054_53_23-24/blob/main/ProjectIdeas/Project_Idea_3_Line_Design.ipynb">Line Design</a>  <br>|
+<table>
+<tr>
+<td width="33%"><img src="images/path-straight.png" alt="Estimated and actual paths on the straight line"/></td>
+<td width="33%"><img src="images/path-square.png" alt="Estimated and actual paths on the square"/></td>
+<td width="33%"><img src="images/path-semicircle.png" alt="Estimated and actual paths on the semicircle"/></td>
+</tr>
+<tr>
+<td align="center">Straight line</td>
+<td align="center">Square</td>
+<td align="center">Semicircle</td>
+</tr>
+</table>
 
+**Findings**
 
-## Assessment 2 Abstracts
-|  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Title | Description |
-|---------------|----------------|----------------|
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Misc/Previous_Projects.ipynb) | A2 Project Abstracts | <a href="https://github.com/paulodowd/EMATM0054_53_23-24/blob/main/Labsheets/Misc/Previous_Projects.ipynb">List of A2 Project Abstracts</a>  <br>|
+- Encoder estimates drift noticeably on turns.
+- The gyroscope gave better heading than the encoders on the square and semicircle. The encoders were better on the straight line.
+- Position from the accelerometer drifted too much to use.
+- The Kalman filter helped position on the straight line and made little difference elsewhere.
 
+Group report by Dexter Fernandes, Pruthvi Geedh and Sadashiv Vaidya.
+
+## Credits
+
+The labsheets, maps, test sheets and assessment specification are module teaching material from [Paul O'Dowd's course repository](https://github.com/paulodowd/EMATM0054_53_23-24). They are not my work.
+
+## About me
+
+I'm **Pruthvi Geedh**, a robotics and physical AI engineer in London. I studied MSc Robotics at the University of Bristol, lead solutions engineering at Neuracore and founded ARTHÉ, an open-source robotics community.
+
+[Website](https://pruthvigeedh.com) · [LinkedIn](https://linkedin.com/in/pruthvigeedh) · [X](https://x.com/pgeedh99) · [Newsletter](https://pruthvigeedh.substack.com)
+
+## Academic integrity
+
+This repository is for learning and reference. Do not submit any of it as your own assessed work. Cite what you use and follow your university's rules on plagiarism, collusion and the use of AI tools. It is not official University of Bristol material.
+
+## Licence
+
+[MIT](LICENSE) for the Assessment code. It does not cover the module teaching material, the specification or the University of Bristol name.
